@@ -1,0 +1,338 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+
+const links = [
+  { href: '/', label: 'Home' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' : path.startsWith(href.slice(0, -1));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>{title} | Nathan Yam(n)</title>
+  </head>
+  <body>
+    <nav class="tabs" aria-label="Main">
+      {links.map(({ href, label }) => (
+        <a href={href} aria-current={isCurrent(href) ? 'page' : undefined}>{label}</a>
+      ))}
+    </nav>
+    <div class="viewport" id="viewport" tabindex="0" role="region" aria-label="Menu, drag or scroll to move around">
+      <div class="paper">
+        <main>
+          <slot />
+        </main>
+        <footer>&copy; {new Date().getFullYear()} Nathan Yam(n)</footer>
+      </div>
+    </div>
+  </body>
+</html>
+
+<script>
+  // Trackpad, touch and arrow keys use native scrolling. This adds mouse dragging.
+  const viewport = document.querySelector<HTMLElement>('#viewport')!;
+  const DRAG_THRESHOLD = 5;
+  let start: { x: number; y: number; left: number; top: number } | null = null;
+  let dragged = false;
+
+  viewport.addEventListener('pointerdown', (event) => {
+    dragged = false;
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    // Leave scrollbars and copyable text alone.
+    if (event.target === viewport || (event.target as Element).closest('.selectable')) return;
+    start = { x: event.clientX, y: event.clientY, left: viewport.scrollLeft, top: viewport.scrollTop };
+  });
+
+  viewport.addEventListener('pointermove', (event) => {
+    if (!start) return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (!dragged && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
+    if (!dragged) {
+      dragged = true;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.classList.add('dragging');
+    }
+    viewport.scrollLeft = start.left - dx;
+    viewport.scrollTop = start.top - dy;
+  });
+
+  const stop = () => {
+    start = null;
+    viewport.classList.remove('dragging');
+  };
+  window.addEventListener('pointerup', stop);
+  window.addEventListener('pointercancel', stop);
+
+  viewport.addEventListener('dragstart', (event) => event.preventDefault());
+  // A drag that starts on a link must not open it.
+  viewport.addEventListener(
+    'click',
+    (event) => {
+      if (dragged) event.preventDefault();
+    },
+    true,
+  );
+
+  // Zoom: + - 0 keys, and pinch or Ctrl/Cmd + scroll.
+  const paper = viewport.querySelector<HTMLElement>('.paper')!;
+  const MIN_ZOOM = 0.5;
+  const MAX_ZOOM = 2;
+  const ZOOM_STEP = 0.25;
+  let zoom = 1;
+
+  /** Zooms while keeping the given screen point (default: viewport centre) over the same spot on the paper. */
+  const setZoom = (next: number, x?: number, y?: number) => {
+    const box = viewport.getBoundingClientRect();
+    const px = x ?? box.left + box.width / 2;
+    const py = y ?? box.top + box.height / 2;
+    const before = paper.getBoundingClientRect();
+    zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
+    paper.style.setProperty('zoom', String(zoom));
+    const after = paper.getBoundingClientRect();
+    viewport.scrollLeft += after.left + ((px - before.left) / before.width) * after.width - px;
+    viewport.scrollTop += after.top + ((py - before.top) / before.height) * after.height - py;
+  };
+
+  viewport.addEventListener('keydown', (event) => {
+    // Leave the browser's own Ctrl/Cmd zoom shortcuts alone.
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '+' || event.key === '=') setZoom(zoom + ZOOM_STEP);
+    else if (event.key === '-') setZoom(zoom - ZOOM_STEP);
+    else if (event.key === '0') setZoom(1);
+  });
+
+  // Browsers report a trackpad pinch as Ctrl + wheel.
+  viewport.addEventListener(
+    'wheel',
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const delta = Math.max(-50, Math.min(50, event.deltaY));
+      setZoom(zoom * Math.exp(-delta / 200), event.clientX, event.clientY);
+    },
+    { passive: false },
+  );
+</script>
+
+<style is:global>
+  :root {
+    --red: #c1272d;
+    --orange: #a8541a;
+    --ink: #161616;
+    --grey: #4d4d4d;
+    --paper: #f5f4f1;
+    --table: #2b2523;
+    --display: Futura, 'Century Gothic', 'Avenir Next', 'Trebuchet MS', sans-serif;
+    --body: Arial, Helvetica, sans-serif;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 1.25rem;
+    background: var(--table);
+    color: var(--ink);
+    font: 0.875rem/1.4 var(--body);
+  }
+
+  /* Tabs, attached to the top edge of the viewport */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding-left: 0.75rem;
+  }
+  .tabs a {
+    padding: 0.55rem 1.4rem;
+    border-radius: 6px 6px 0 0;
+    background: #d3cdc4;
+    color: var(--ink);
+    font: 500 1rem/1.2 var(--display);
+    text-decoration: none;
+  }
+  .tabs a:hover {
+    background: #e6e1d9;
+  }
+  .tabs a[aria-current='page'] {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* The window onto the paper */
+  .viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 3px solid var(--red);
+    background: #453b37;
+    cursor: grab;
+  }
+  .viewport.dragging,
+  .viewport.dragging * {
+    cursor: grabbing;
+  }
+  a:focus-visible,
+  .viewport:focus-visible {
+    outline: 3px solid #f0b429;
+    outline-offset: -3px;
+  }
+  .paper {
+    display: flex;
+    flex-direction: column;
+    width: 1700px;
+    min-height: 1100px;
+    margin: 0 auto;
+    padding: 3rem 3.25rem 1.5rem;
+    background: var(--paper);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .selectable {
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .paper main {
+    flex: 1;
+  }
+  .paper footer {
+    margin-top: 2rem;
+    color: var(--grey);
+    text-align: center;
+  }
+
+  /* Menu typography */
+  .paper h1,
+  .paper h2 {
+    margin: 0 0 0.75rem;
+    color: var(--red);
+    font: 700 2rem/1.1 var(--display);
+  }
+  .paper p {
+    margin: 0 0 0.75rem;
+  }
+  .paper a {
+    color: inherit;
+    text-underline-offset: 3px;
+  }
+  .paper a:hover {
+    color: var(--red);
+  }
+  .paper ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .heading-value {
+    margin-left: 0.75rem;
+    font-size: 1.4rem;
+    font-weight: 500;
+  }
+  .paper .note {
+    margin-top: -0.4rem;
+    color: var(--orange);
+  }
+  .notice {
+    padding: 0.75rem;
+    border: 1px solid #8d8d8d;
+    text-align: center;
+  }
+  .lead {
+    font-size: 1.05rem;
+  }
+
+  /* Page columns */
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.75rem;
+    align-items: start;
+  }
+  .columns.with-intro {
+    grid-template-columns: 1.1fr repeat(3, 1fr);
+  }
+  .column {
+    display: grid;
+    gap: 1.75rem;
+    min-width: 0;
+  }
+  .wide {
+    grid-column: span 2;
+  }
+
+  /* Dishes */
+  .dish {
+    margin-bottom: 0.8rem;
+  }
+  .dish-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+  .dish-name,
+  .dish-value {
+    font: 700 1.02rem/1.3 var(--display);
+  }
+  .leader {
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 2px dotted currentColor;
+  }
+  .paper .dish-description {
+    margin: 0.1rem 0 0;
+    color: var(--grey);
+    font-size: 0.8rem;
+  }
+
+  /* Picture placeholders */
+  .photo {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    aspect-ratio: 16 / 10;
+    margin: 0;
+    border: 1px solid #b9b4ac;
+    background: #dcd8d1;
+  }
+  .photo figcaption {
+    padding: 0.15rem 0.4rem;
+    background: var(--paper);
+    font: 500 0.8rem/1.3 var(--display);
+  }
+
+  /* Phones: fit all tabs across the screen */
+  @media (max-width: 480px) {
+    body {
+      padding: 0.6rem;
+    }
+    .tabs {
+      padding-left: 0;
+    }
+    .tabs a {
+      flex: 1 1 auto;
+      padding: 0.55rem 0.4rem;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  }
+</style>

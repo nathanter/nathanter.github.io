@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Dish from '../../components/Dish.astro';
+import Photo from '../../components/Photo.astro';
+
+const projects = await getCollection('projects');
+---
+
+<Base title="Projects">
+  <h1>Projects</h1>
+  <ul class="columns">
+    {projects.map(({ id, data }) => (
+      <li class="column">
+        <Photo caption={data.title} />
+        <ul>
+          <Dish name={data.title} value="Year" description={data.description} href={`/projects/${id}/`} />
+        </ul>
+      </li>
+    ))}
+  </ul>
+</Base>

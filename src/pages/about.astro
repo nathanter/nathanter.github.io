@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import MenuSection from '../components/MenuSection.astro';
+import Dish from '../components/Dish.astro';
+import Photo from '../components/Photo.astro';
+---
+
+<Base title="About">
+  <div class="columns">
+    <div class="column wide">
+      <div class="lead">
+        <h1>About</h1>
+        <p>Placeholder text. Say who you are and what you are working on now.</p>
+        <p>Placeholder text. Add your background and what you want to do next.</p>
+      </div>
+      <Photo caption="Your photo" />
+    </div>
+    <div class="column">
+      <MenuSection title="Skills">
+        <Dish name="Skill one" />
+        <Dish name="Skill two" />
+        <Dish name="Skill three" />
+      </MenuSection>
+    </div>
+  </div>
+</Base>

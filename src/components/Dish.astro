@@ -1,0 +1,20 @@
+---
+interface Props {
+  name: string;
+  /** Sits where the price would be on a menu, after the dotted line. */
+  value?: string;
+  description?: string;
+  href?: string;
+}
+
+const { name, value, description, href } = Astro.props;
+---
+
+<li class="dish">
+  <div class="dish-row">
+    {href ? <a class="dish-name" href={href}>{name}</a> : <span class="dish-name">{name}</span>}
+    {value && <span class="leader" aria-hidden="true" />}
+    {value && <span class="dish-value">{value}</span>}
+  </div>
+  {description && <p class="dish-description">{description}</p>}
+</li>

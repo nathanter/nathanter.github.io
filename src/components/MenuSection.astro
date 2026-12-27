@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  value?: string;
+  note?: string;
+}
+
+const { title, value, note } = Astro.props;
+---
+
+<section class="menu-section">
+  <h2>{title}{value && <span class="heading-value">{value}</span>}</h2>
+  {note && <p class="note">{note}</p>}
+  <ul>
+    <slot />
+  </ul>
+</section>
