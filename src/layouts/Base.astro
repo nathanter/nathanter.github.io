@@ -7,9 +7,8 @@ const { title } = Astro.props;
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/about/', label: 'About' },
-  { href: '/contact/', label: 'Contact' },
+  { href: '/projects/', label: 'All Mains' },
+  { href: '/daily-specials/', label: 'Daily Specials' },
 ];
 
 const path = Astro.url.pathname;
@@ -132,7 +131,8 @@ const isCurrent = (href: string) =>
 <style is:global>
   :root {
     --red: #c1272d;
-    --orange: #a8541a;
+    --gold: #d39a28;
+    --orange: #9c4c14;
     --ink: #161616;
     --grey: #4d4d4d;
     --paper: #f5f4f1;
@@ -183,7 +183,6 @@ const isCurrent = (href: string) =>
     min-height: 0;
     overflow: auto;
     overscroll-behavior: contain;
-    border: 3px solid var(--red);
     background: #453b37;
     cursor: grab;
   }
@@ -260,16 +259,31 @@ const isCurrent = (href: string) =>
   .lead {
     font-size: 1.05rem;
   }
+  .lead h2 {
+    margin-top: 1.75rem;
+    font-size: 1.4rem;
+  }
+  .lead ul {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .lead li {
+    margin-bottom: 0.35rem;
+  }
 
   /* Page columns */
   .columns {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.75rem;
+    gap: 2.25rem;
     align-items: start;
   }
   .columns.with-intro {
     grid-template-columns: 1.1fr repeat(3, 1fr);
+  }
+  .columns.three {
+    grid-template-columns: repeat(3, 1fr);
   }
   .column {
     display: grid;
@@ -291,11 +305,21 @@ const isCurrent = (href: string) =>
   }
   .dish-name,
   .dish-value {
-    font: 700 1.02rem/1.3 var(--display);
+    font: 700 1rem/1.3 var(--display);
+  }
+  .dish-value {
+    white-space: nowrap;
+  }
+  .dish-number {
+    font: 700 0.85rem/1.3 var(--display);
+  }
+  .dish-icon {
+    margin-right: 0.4rem;
+    vertical-align: -0.2em;
   }
   .leader {
     flex: 1;
-    min-width: 1rem;
+    min-width: 0.5rem;
     border-bottom: 2px dotted currentColor;
   }
   .paper .dish-description {
@@ -314,12 +338,145 @@ const isCurrent = (href: string) =>
     border: 1px solid #b9b4ac;
     background: #dcd8d1;
   }
+  .photo.filled {
+    position: relative;
+    background: var(--paper);
+  }
+  .photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo.contain img {
+    padding: 0.4rem 1.5rem;
+    object-fit: contain;
+  }
+  /* Keeps tall images clear of the caption. */
+  .photo.contain:has(figcaption) img {
+    object-position: left;
+  }
   .photo figcaption {
+    position: relative;
     padding: 0.15rem 0.4rem;
     background: var(--paper);
     font: 500 0.8rem/1.3 var(--display);
   }
 
+  .diagram {
+    justify-self: center;
+    width: auto;
+    max-width: 100%;
+    height: 600px;
+  }
+
+  /* Buffering symbol, shown in picture boxes that have no picture yet */
+  .spinner {
+    position: absolute;
+    inset: 0;
+    width: 48px;
+    height: 48px;
+    margin: auto;
+    border: 5px solid rgb(0 0 0 / 0.12);
+    border-top-color: var(--red);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+  /* Slower for visitors who ask their device for less motion. */
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 6s;
+    }
+  }
+
+  /* Blog posts */
+  .paper .post-title {
+    margin-top: 1rem;
+  }
+  .post {
+    max-width: 48rem;
+  }
+  .post .photo {
+    margin-bottom: 1.25rem;
+  }
+  .post p img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Laminated glaze. "fixed" pins the light to the screen, so the paper slides under it when dragged.
+     On the paper it sits behind the text, which keeps the text readable. Delete this block to remove it. */
+  :root {
+    --shine: linear-gradient(
+      115deg,
+      transparent 12%,
+      rgb(255 255 255 / 0.9) 20%,
+      rgb(255 255 255 / 0.9) 29%,
+      transparent 33%,
+      transparent 36%,
+      rgb(255 255 255 / 0.7) 38%,
+      rgb(255 255 255 / 0.7) 41%,
+      transparent 46%,
+      transparent 68%,
+      rgb(255 255 255 / 0.8) 80%,
+      transparent 90%
+    );
+  }
+  .paper {
+    border-radius: 14px;
+  }
+  .photo {
+    position: relative;
+  }
+  .photo::after {
+    position: absolute;
+    inset: 0;
+    background: var(--shine) fixed;
+    content: '';
+    opacity: 0.3;
+    pointer-events: none;
+  }
+
+  /* Menu trim, printed on the paper: solid red edge, small gap, gold wave pattern. */
+  .paper {
+    --red-edge: 8px;
+    --gap: 5px;
+    --wave: 16px;
+    position: relative;
+    padding: calc(3rem - var(--red-edge)) calc(3.25rem - var(--red-edge)) 2rem;
+    border: var(--red-edge) solid var(--red);
+    border-radius: 0;
+    background: var(--shine) fixed, #ebe7de;
+    box-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+  }
+  /* The wave pattern. gold-waves.svg is one tile, repeated in whole tiles; the mask cuts out the middle. */
+  .paper::before {
+    position: absolute;
+    inset: var(--gap);
+    border: var(--wave) solid transparent;
+    background: url('../assets/gold-waves.svg') 0 0 / calc(2 * var(--wave)) var(--wave) round border-box;
+    mask:
+      linear-gradient(#000 0 0) padding-box exclude,
+      linear-gradient(#000 0 0) border-box;
+    content: '';
+    pointer-events: none;
+  }
+  /* A thin gold line on each side of the waves. */
+  .paper::after {
+    position: absolute;
+    inset: var(--gap);
+    border: 1.5px solid var(--gold);
+    outline: 1.5px solid var(--gold);
+    outline-offset: calc(-1 * var(--wave));
+    content: '';
+    pointer-events: none;
+  }
   /* Phones: fit all tabs across the screen */
   @media (max-width: 480px) {
     body {

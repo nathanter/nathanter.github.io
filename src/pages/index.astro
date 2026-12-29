@@ -1,11 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import MenuSection from '../components/MenuSection.astro';
 import Dish from '../components/Dish.astro';
 import Photo from '../components/Photo.astro';
+import chicken from '../assets/ProjectImages/KouShuiJi.jpeg';
+import rouJiaMo from '../assets/ProjectImages/wojiamo.jpeg';
 
 const projects = await getCollection('projects');
+const socials = (await getEntry('socials', 'socials'))!;
 ---
 
 <Base title="Home">
@@ -16,50 +19,35 @@ const projects = await getCollection('projects');
         <p class="lead">CS + PHYS @ UBC.</p>
         <p>Thanks for visiting</p>
       </div>
-      <Photo caption="Your photo" />
+      <Photo caption="Me!" />
       <MenuSection title="To Share" note="Good for the table">
-        <Dish name="Share one" description="One sentence about it." />
-        <Dish name="Share two" description="One sentence about it." />
-        <Dish name="Share three" description="One sentence about it." />
+        {socials.data.links.map(({ name, handle, url, icon }, i) => (
+          <Dish number={`S${i + 1}`} name={name} description={handle} href={url} icon={icon} />
+        ))}
       </MenuSection>
-      <p class="notice">Placeholder notice. Say what you are looking for and when you are available.</p>
     </div>
 
     <div class="column">
       <MenuSection title="Mains" note="Made to order">
-        {projects.map(({ id, data }) => (
-          <Dish name={data.title} value="Year" description={data.description} href={`/projects/${id}/`} />
+        {projects.map(({ id, data }, i) => (
+          <Dish number={`M${i + 1}`} name={data.title} value={data.year} description={data.description} href={`/projects/${id}/`} />
         ))}
       </MenuSection>
-      {projects.map(({ data }) => <Photo caption={data.title} />)}
+      {projects.map(({ data }) => <Photo caption={data.title} image={data.photo} alt={data.photoAlt} fit="contain" />)}
     </div>
 
     <div class="column">
-      <MenuSection title="Appetizers" note="Small things to start">
-        <Dish name="Appetizer one" description="One sentence about it." />
-        <Dish name="Appetizer two" description="One sentence about it." />
-        <Dish name="Appetizer three" description="One sentence about it." />
+      <MenuSection title="Appetizers" note="Just actual food I like for now">
+        <Dish number="A1" name="Mouth-Watering Chicken" value="口水鸡" description="Cold poached chicken in chili oil, with peanuts, sesame and cilantro." />
+        <Dish number="A2" name="Rou Jia Mo" value="肉夹馍" description="Chopped braised meat stuffed into a crisp flatbread." />
       </MenuSection>
-      <Photo caption="Appetizer picture" />
-      <MenuSection title="Sides" note="Goes with anything">
-        <Dish name="Side one" />
-        <Dish name="Side two" />
-        <Dish name="Side three" />
-        <Dish name="Side four" />
-      </MenuSection>
+      <Photo caption="Mouth-Watering Chicken" image={chicken} alt="Sliced chicken in red chili oil, topped with sesame and herbs" />
+      <Photo caption="Rou Jia Mo" image={rouJiaMo} alt="Flatbreads stuffed with chopped meat and green onion" position="center 80%" />
     </div>
 
     <div class="column">
-      <MenuSection title="Desserts">
-        <Dish name="Dessert one" description="One sentence about it." />
-        <Dish name="Dessert two" description="One sentence about it." />
-        <Dish name="Dessert three" description="One sentence about it." />
-      </MenuSection>
-      <Photo caption="Dessert picture" />
-      <MenuSection title="Contact" note="Placeholder details">
-        <Dish name="Email" description="you@example.com" />
-        <Dish name="GitHub" description="your-username" />
-        <Dish name="LinkedIn" description="your-profile" />
+      <MenuSection title="Desserts" note="Fun stuff I'm doing">
+        <Dish number="D1" name="Stanford IV Soon!" description="Can't wait." href="/daily-specials/stanford-iv/" />
       </MenuSection>
     </div>
   </div>

@@ -1,0 +1,5 @@
+flowchart TD
+  input["Input image"] --> conv["3x3 convolution layer"]
+  conv --> pool["Pooling layer"]
+  pool --> dense["Multiple dense layers"]
+  dense --> output["Classification"]

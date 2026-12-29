@@ -1,11 +1,21 @@
 ---
+import type { ImageMetadata } from 'astro';
+
 interface Props {
-  caption: string;
+  caption?: string;
+  /** Without an image, a buffering symbol is shown. */
+  image?: ImageMetadata;
+  alt?: string;
+  /** cover fills the box and crops the edges. contain shows the whole image, for diagrams. */
+  fit?: 'cover' | 'contain';
+  /** Which part a cropped image keeps, as a CSS object-position such as "center 80%". */
+  position?: string;
 }
 
-const { caption } = Astro.props;
+const { caption, image, alt = '', fit = 'cover', position } = Astro.props;
 ---
 
-<figure class="photo">
-  <figcaption>{caption}</figcaption>
+<figure class:list={['photo', { filled: image, contain: fit === 'contain' }]}>
+  {image ? <img src={image.src} width={image.width} height={image.height} alt={alt} style={position && `object-position: ${position}`} /> : <span class="spinner" aria-hidden="true" />}
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>

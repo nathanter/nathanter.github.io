@@ -1,18 +1,33 @@
 ---
+import type { SvgComponent } from 'astro/types';
+
 interface Props {
   name: string;
+  /** Menu number shown before the name, such as M1. */
+  number?: string;
   /** Sits where the price would be on a menu, after the dotted line. */
   value?: string;
   description?: string;
   href?: string;
+  /** File name in src/assets/icons, without .svg. */
+  icon?: string;
 }
 
-const { name, value, description, href } = Astro.props;
+const { name, number, value, description, href, icon } = Astro.props;
+
+const icons = import.meta.glob<{ default: SvgComponent }>('../assets/icons/*.svg', { eager: true });
+const Icon = icon && icons[`../assets/icons/${icon}.svg`]?.default;
+if (icon && !Icon) throw new Error(`No icon at src/assets/icons/${icon}.svg`);
 ---
 
 <li class="dish">
   <div class="dish-row">
-    {href ? <a class="dish-name" href={href}>{name}</a> : <span class="dish-name">{name}</span>}
+    {number && <span class="dish-number">{number}</span>}
+    {href ? (
+      <a class="dish-name" href={href}>{Icon && <Icon class="dish-icon" width="18" height="18" aria-hidden="true" />}{name}</a>
+    ) : (
+      <span class="dish-name">{Icon && <Icon class="dish-icon" width="18" height="18" aria-hidden="true" />}{name}</span>
+    )}
     {value && <span class="leader" aria-hidden="true" />}
     {value && <span class="dish-value">{value}</span>}
   </div>

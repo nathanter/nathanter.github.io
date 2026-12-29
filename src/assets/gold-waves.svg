@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12">
+  <g fill="#f6f2e8" stroke="#d39a28" stroke-width="1">
+    <circle cx="0" cy="0" r="11.4"/>
+    <circle cx="0" cy="0" r="7.8"/>
+    <circle cx="0" cy="0" r="4.2"/>
+    <circle cx="24" cy="0" r="11.4"/>
+    <circle cx="24" cy="0" r="7.8"/>
+    <circle cx="24" cy="0" r="4.2"/>
+    <circle cx="12" cy="6" r="11.4"/>
+    <circle cx="12" cy="6" r="7.8"/>
+    <circle cx="12" cy="6" r="4.2"/>
+    <circle cx="0" cy="12" r="11.4"/>
+    <circle cx="0" cy="12" r="7.8"/>
+    <circle cx="0" cy="12" r="4.2"/>
+    <circle cx="24" cy="12" r="11.4"/>
+    <circle cx="24" cy="12" r="7.8"/>
+    <circle cx="24" cy="12" r="4.2"/>
+    <circle cx="12" cy="18" r="11.4"/>
+    <circle cx="12" cy="18" r="7.8"/>
+    <circle cx="12" cy="18" r="4.2"/>
+    <circle cx="0" cy="24" r="11.4"/>
+    <circle cx="0" cy="24" r="7.8"/>
+    <circle cx="0" cy="24" r="4.2"/>
+    <circle cx="24" cy="24" r="11.4"/>
+    <circle cx="24" cy="24" r="7.8"/>
+    <circle cx="24" cy="24" r="4.2"/>
+  </g>
+</svg>

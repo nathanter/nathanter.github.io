@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Photo from '../../components/Photo.astro';
+import { formatDate } from '../../utils/posts';
+
+export async function getStaticPaths() {
+  // Specials that point to a project use the project's page instead.
+  const posts = await getCollection('posts', ({ data }) => !data.project);
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { title, date, photo, photoAlt } = post.data;
+const { Content } = await render(post);
+---
+
+<Base title={title}>
+  <article class="lead post">
+    <h1>{title}</h1>
+    <p class="note"><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></p>
+    {photo && <Photo image={photo} alt={photoAlt} />}
+    <Content />
+    <p><a href="/daily-specials/">Back to Daily Specials</a></p>
+  </article>
+</Base>

@@ -7,14 +7,14 @@ import Photo from '../../components/Photo.astro';
 const projects = await getCollection('projects');
 ---
 
-<Base title="Projects">
-  <h1>Projects</h1>
+<Base title="All Mains">
+  <h1>All Mains</h1>
   <ul class="columns">
-    {projects.map(({ id, data }) => (
+    {projects.map(({ id, data }, i) => (
       <li class="column">
-        <Photo caption={data.title} />
+        <Photo caption={data.title} image={data.photo} alt={data.photoAlt} fit="contain" />
         <ul>
-          <Dish name={data.title} value="Year" description={data.description} href={`/projects/${id}/`} />
+          <Dish number={`M${i + 1}`} name={data.title} value={data.year} description={data.description} href={`/projects/${id}/`} />
         </ul>
       </li>
     ))}

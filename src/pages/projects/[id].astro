@@ -22,11 +22,21 @@ const { Content } = await render(project);
         <h1>{project.data.title}</h1>
         <p>{project.data.description}</p>
         <Content />
-        <p><a href="/projects/">Back to projects</a></p>
+        <p><a href="/projects/">Back to All Mains</a></p>
       </div>
     </div>
     <div class="column wide">
-      <Photo caption={project.data.title} />
+      {project.data.diagram ? (
+        <img
+          class="diagram"
+          src={project.data.diagram.src}
+          width={project.data.diagram.width}
+          height={project.data.diagram.height}
+          alt={project.data.diagramAlt ?? `${project.data.title} diagram`}
+        />
+      ) : (
+        <Photo caption={project.data.title} />
+      )}
     </div>
   </div>
 </Base>

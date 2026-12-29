@@ -1,0 +1,49 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Dish from '../../components/Dish.astro';
+import Photo from '../../components/Photo.astro';
+import { formatDate, preview } from '../../utils/posts';
+
+const newest = (await getCollection('posts'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+// A special either has its own blog page or points to a project, and borrows what it leaves out from that project.
+const specials = await Promise.all(
+  newest.map(async ({ id, data, body }) => {
+    const text = preview(body ?? '');
+    const own = { title: data.title, date: formatDate(data.date), photo: data.photo, photoAlt: data.photoAlt };
+    if (!data.project) return { ...own, kind: 'Blog', href: `/daily-specials/${id}/`, text, fit: 'cover' as const };
+
+    const project = await getEntry(data.project);
+    if (!project) throw new Error(`${id}.md: no project at src/content/projects/${data.project.id}.md`);
+    return {
+      ...own,
+      kind: 'Project',
+      href: `/projects/${project.id}/`,
+      text: text || project.data.description,
+      photo: data.photo ?? project.data.photo,
+      photoAlt: data.photo ? data.photoAlt : project.data.photoAlt,
+      fit: data.photo ? ('cover' as const) : ('contain' as const),
+    };
+  }),
+);
+---
+
+<Base title="Daily Specials">
+  <h1>Daily Specials</h1>
+  <p class="note">What I am doing today</p>
+  <ul class="columns three">
+    {specials.map(({ kind, title, date, href, text, photo, photoAlt, fit }) => (
+      <li>
+        <Photo image={photo} alt={photoAlt} fit={fit} />
+        <ul class="post-title">
+          <Dish name={title} value={date} href={href} />
+        </ul>
+        <p class="note">{kind}</p>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ul>
+</Base>
